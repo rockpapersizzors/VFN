@@ -97,7 +97,7 @@ std::wstring fit_left(const std::wstring& s, int maxw) {
 
 const wchar_t* help_text() {
     return MB_CUR_MAX > 1
-        ? L"\u2191\u2193 move   \u2192 open   \u2190 up   Enter go   . go here   q quit"
+        ? L"\u2191\u2193 move   \u2192 open   \u2190 up   Enter select   . Stay here   q quit"
         : L"up/down move   right open   left up   Enter go   . go here   q quit";
 }
 
