@@ -36,6 +36,9 @@ MIt
 ## Preview 
 <img width="787" height="297" alt="image" src="https://github.com/user-attachments/assets/29bc9523-524e-4e57-a2d9-7ddd41860b42" />
 
+## Watch Demo
+[▶ Watch the demo](https://asciinema.org/a/OIJSxVPiaxuFT2kW)
+
 
 
  
