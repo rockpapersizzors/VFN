@@ -169,16 +169,18 @@ void draw(const fs::path& cur, const std::vector<std::string>& dirs,
 }  // namespace
 
 int main(int argc, char** argv) {
+
+
     // Subcommands: --version, init <shell>
     if (argc >= 2) {
         const std::string a = argv[1];
-        if (a == "--version") { std::puts("swbin 0.1.0"); return 0; }
+        if (a == "--version") { std::puts("vfn 0.1.0"); return 0; }
         if (a == "init" && argc >= 3) {
             const std::string sh = argv[2];
             if (sh == "bash" || sh == "zsh") {
-                std::fputs(R"(sw() {
+                std::fputs(R"(vfn() {
     local dir
-    dir=$(swbin && printf x) || return
+    dir=$(command vfn && printf x) || return
     dir=${dir%x}
     [ -n "$dir" ] && cd -- "$dir"
 }
@@ -186,18 +188,17 @@ int main(int argc, char** argv) {
                 return 0;
             }
             if (sh == "fish") {
-                std::fputs(R"(function sw
-    set -l dir (swbin | string collect -N); or return
+                std::fputs(R"(function vfn
+    set -l dir (command vfn | string collect -N); or return
     cd $dir
 end
 )", stdout);
                 return 0;
             }
         }
-        std::fprintf(stderr, "usage: swbin [--version | init bash|zsh|fish]\n");
+        std::fprintf(stderr, "usage: vfn [--version | init bash|zsh|fish]\n");
         return 2;
     }
-
     std::setlocale(LC_ALL, "");
     ::setenv("ESCDELAY", "25", 0);  // make a lone Esc respond quickly
 
