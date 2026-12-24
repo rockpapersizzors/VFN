@@ -1,6 +1,6 @@
 
 
-# vfn 
+# VFN
 A Visual directory switcher for terminal written in CPP .
 Browse folders with the arrow keys . 
 
