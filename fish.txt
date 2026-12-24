@@ -1,0 +1,4 @@
+function sw 
+set -l dir ( swbin | string collect -N); or return
+cd $dir
+end 

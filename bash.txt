@@ -1,0 +1,6 @@
+sw(){
+    local dir 
+    dir = $(swbin && printf x )|| return 
+    dir = ${dir%x}
+    [-n "$dir"] &&cd -- "$dir"
+}
