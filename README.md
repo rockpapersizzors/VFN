@@ -1,4 +1,4 @@
-<img width="779" height="708" alt="image" src="https://github.com/user-attachments/assets/fdfbde38-e4bd-40b6-adcf-1eb7f14946a4" />
+
 
 # vfn 
 A Visual directory switcher for terminal written in CPP .
@@ -32,6 +32,10 @@ sudo cmake --install build
 ## License 
 
 MIt
+
+## Preview 
+<img width="787" height="297" alt="image" src="https://github.com/user-attachments/assets/29bc9523-524e-4e57-a2d9-7ddd41860b42" />
+
 
 
  
