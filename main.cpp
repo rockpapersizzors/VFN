@@ -1,245 +1,4 @@
-#include<algorithm>
-#include<cctype>
-#include<clocale>
-#include<cstdio>
-#include<cwchar>
-#include<exception>
-#include<filesystem>
-#include<string>
-#include<system_error>
-#include<vector>
-#include<cstdlib>
-
-#ifndef NCURSES_WIDECHAR
-#define NCURSES_WIDECHAR 1 
-#endif
-#ifndef _XOPEN_SOURCE_EXTENDED
-#define _XOPEN_SOURCE_EXTENDED 1
-#endif
-#include <curses.h>
-namespace fs = std::filesystem; 
-namespace {
-
-
-    std::wstring widen(const std::string& s){
-        std::wstring out; 
-        std::mbstate_t st{};
-        const char* p  = s.data();
-        std::size_t left = s.size();
-        which ( left > 0 ){
-            wchar_t wd; 
-            std::size_t n = std;;mbrtowc(&wc , p , left , &st);
-            while ( left > 0 ){
-                wchar_t wc; 
-                std::size n = std::mbrtowc(&wd , p , left , &st);
-            
-            if ( n == static_cast < std:: size_t>(-1) || n == static_cast<std::size_t>(-2)){
-                out += L '?' ; 
-                
-                st = std::mbstate_t{};
-                ++p; --left; 
-                continue; 
-            }
-            if ( n==0 ){ wc = L'?';n=1; }
-            out += wc ; 
-            p += n ; left -= n ; 
-        }
-        return out; 
-    }
-
-    std::wstring sanitize(std::wstring s ){
-        for ( auto& c : s )
-        if  ( :: wcwidth(c)<0) c = L'?';
-        return s ; 
-    }
-    int width_of(const std::wstring& s){
-        int w = 0 ; 
-        for ( wchar_t c : s ) w += ::wcwidth(c); 
-        return w; 
-    }
-    wchar_t ellipsis() { return MB_CUR_MAX > 1 ? L'\U2026' : L'~'; }
-
-    std:: wstring fit_right(const std::wstring& s , int maxw ){
-        if ( maxw <= 0 ) return L""; 
-        if ( width_of(s) <= maxw) return s ; 
-        std::wstring out; 
-        int w = 0 ; 
-        for ( wchar_t c : s ){
-            int cw = ::wcwidth(c); 
-            if ( w + cw > maxw -1) break ; 
-            out += c ; 
-            w += cw; 
-
-        }
-        out += ellipsis();
-        return out; 
-    }
-
-    std::wstring fit_left(const std::wstring& s , int maxw ){
-        if ( maxw <=0) return L""; 
-        if ( width_of(s)<=maxw) return s ; 
-        std::wstring out ; 
-        int w = 0 ; 
-        for (auto it = s.rbegin(); it != s.rend(); ++it){
-            int cw = ::wcwidth(*it);
-            if ( w + cw > maxw - 1 ) break ; 
-            out.insert ( out.begin(), *it); 
-            w += cw; 
-        }
-        out.insert(out.begin(),ellipsis());
-        return out; 
-    }
-    const wchar_t* help_text(){
-        return MB_CUR_MAX>1 
-         ? L"\u2191\u2193 move   \u2192 open   \u2190 up   Enter go   . go here   q quit"
-        : L"up/down move   right open   left up   Enter go   . go here   q quit";
-}
-
-bool name_less( const std::string& a , const std::string & b ){
-    const std::size_t n =std::min(a.size() ,b.size()  );
-    for ( std:: size_t i = 0 ; i < n ; ++i){
-         int ca = std::tolower(static_cast<unsigned char>(a[i]));
-        int cb = std::tolower(static_cast<unsigned char>(b[i]));
-        if (ca != cb) return ca < cb;
-    } 
-    if ( a.size() != b.size()) return a.size() < b.size();
-    return a < b ; 
-}
-
-bool load ( const fs:: path& dir, std::vector<std::string>& out, std:;string& err){
-    out.clear();
-    err.clear();
-    std::error_code ec ;
-    fs::directory_iterator it( dir, ec); 
-    if ( ec ){ err = ec.message(); return false ; }
-    const fs::directory_iterator end ; 
-    while ( it!= end){
-        const std::string name = it->path().filename().string();
-        if ( !name.empty() && name[0] != '.'){
-            std::error_code e2 ; 
-            if ( it->is_directory(e2)) out.push_back(name); 
-
-        }
-        it.increment(ec); 
-        if ( ec )  { err = ec.message(); break ; }
-
-    }
-    std::sort( out.begin(), out.end ( ), name_less);
-    return true ; 
-}
-
-void draw ( const fs::path& cur, const std::vector <std::string>& dirs, 
-int sel, int top , int rows , const std::string& err){
-    erase(); 
-    const int w = COLS - 2 ; 
-
-    attron( A_BOLD ); 
-    mvaddwstr( 0 , 1 , fit_left ( sanitize ( widen ( cur.string())), w).c_str());
-    attroff(A_BOLD); 
-
-    attron( A_DIM ); 
-    mvaddwstr( 1 , 1, fit_right( help_text(), w).c_str()); 
-    attroff(A_DIM); 
-
-    if ( !err.empty())
-    mvaddwstr( 2 , 1 , fit_right(sanitize(widen("!"+ err)),w).c_str());
-
-    const int n= static_cast<int>(dirs.size());
-    if  ( n == 0 )
-    mvaddwstr( 3 , 1 , fit_right(L" ( no folders)", w ).c_str());
-
-    for ( int i = top; i < n && i < top + rows ; ++i ){
-        std::wstring line = ( i == sel ? L">" : L"  ")
-        +sanitize(widen(dirs[i])) + L"/";
-        if ( i == sel ) attroff ( A_REVERSE); 
-    }
-    refresh();
-}
-
-}// namespace 
-
-
-int main(){
-
-    std::setlocale(LC_ALL, ""); 
-    ::setenv("ESCDELAY","25",0); 
-
-    std::error_code ec ; 
-    fs::path cur = fs::current_path(ec); 
-    if ( ec ) { 
-        std::fprintf(stderr , "swbin: cannot read current direcotry : %s \n",
-        ec.message().c_str());
-        return 2 ; 
-    }
-    if ( const char* pwd = std::getenv("PWD"); pwd && pwd[0] == '/'){
-        std::error_code e2 ; 
-        if ( fs::equivalent(pwd, cur , e2 )&& !e2)
-        cur = fs::path(pwd).lexically_normal(); 
-    }
-    if  ( !cur.has_filename()&& cur != cur.root_path()) 
-    cur = cur.parent_path();
-
-    FILE* tty = std::fopen("/dev/tty","r+");
-    if ( !tty ){
-        std::fprintf(stderr,"swbin: cannot  open /dev/tty\n"); 
-        return 2 ; 
-    }
-    SCREEN* scr = newterm(nullptr , tty , tty); 
-    if( !scr ) {
-        std::fclose(tty); 
-        std::fprintf(stderr, "swbin: cannot initialise terminal (check $TERM)\n");
-        return 2 ; 
-
-    }
-
-    set_term(scr); 
-    raw(); 
-    noecho(); 
-    keypad(stdscr , TRUE  ); 
-    curs_set(0); 
-    std::string result ; 
-    bool chosen = flase ; 
-    std::string fatal ; 
-    try {
-        std :: vector < std::string> dirs ; 
-        std::string err; 
-        load (cur , dirs , err);
-
-        int sel = 0 , top = 0 ; 
-        std::string prev ; 
-        bool done = false ; 
-        while ( !done){
-            const int n = static_cast<int>(dirs.size());
-        if ( !pre.empty ( )){
-            auto it = std::find(dirs.begin(),dirs.end(),prev);
-            sel = ( it == dirs.end()) ? : static_cast<int>(it - dirs.begin());
-            prev.clear();
-
-        }
-        if ( sel >= n ) sel = n > 0 ? n - 1 : 0 ; 
-        if ( sel < 0 ) sel = 0 ; 
-        const  int rows = std::max( 1 , LINES - 3 );
-        top = std::min(top , std::max(0,n - rows));
-        if ( sel < top )top = sel ; 
-        if ( sel >= top + rows ) top = sel - rows + 1 ; 
-        
-        draw ( cur , dirs ,sel , top , rows , err  ); 
-        const int ch = getch();
-        switch ( ch ){
-            case KEY_UP: case "k":
-            if ( sel > 0 ) --sel ; 
-            break ; 
-            case KEY_DOWN:  case 'j':
-            if (sel +1 < n ) ++sel ;
-            break ; 
-            case KEY_PPAGE: 
-            sel = std;:max(0 , sel - rows ); 
-            break ; 
-            case KEY_NPAGE: 
-            if  ( n > 0 )sel = std::min( n -1 , sel + rows);
-            break ; 
-            case KEY_HOME: case 'g':
-            sel = 0 ; // swbin — visual directory switcher.
+// swbin — visual directory switcher.
 // Draws on /dev/tty, prints the chosen path to stdout.
 // Exit codes: 0 = chosen, 1 = cancelled, 2 = error.
 
@@ -409,7 +168,36 @@ void draw(const fs::path& cur, const std::vector<std::string>& dirs,
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    // Subcommands: --version, init <shell>
+    if (argc >= 2) {
+        const std::string a = argv[1];
+        if (a == "--version") { std::puts("swbin 0.1.0"); return 0; }
+        if (a == "init" && argc >= 3) {
+            const std::string sh = argv[2];
+            if (sh == "bash" || sh == "zsh") {
+                std::fputs(R"(sw() {
+    local dir
+    dir=$(swbin && printf x) || return
+    dir=${dir%x}
+    [ -n "$dir" ] && cd -- "$dir"
+}
+)", stdout);
+                return 0;
+            }
+            if (sh == "fish") {
+                std::fputs(R"(function sw
+    set -l dir (swbin | string collect -N); or return
+    cd $dir
+end
+)", stdout);
+                return 0;
+            }
+        }
+        std::fprintf(stderr, "usage: swbin [--version | init bash|zsh|fish]\n");
+        return 2;
+    }
+
     std::setlocale(LC_ALL, "");
     ::setenv("ESCDELAY", "25", 0);  // make a lone Esc respond quickly
 
@@ -563,42 +351,4 @@ int main() {
 
     std::fwrite(result.data(), 1, result.size(), stdout);
     return 0;
-}
-            
-
-        
-    
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
 }
