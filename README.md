@@ -4,7 +4,7 @@
 A Visual directory switcher for terminal ,written in C++ .
 Instead of typing `cd` paths , Browse your folders with the arrow keys and press **Enter** to jump there .  
 
-![vfn browsing the home folder](<img width="787" height="297" alt="image" src="https://github.com/user-attachments/assets/29bc9523-524e-4e57-a2d9-7ddd41860b42" />)
+
 
 ▶**[  Watch the demo on asciinema](https://asciinema.org/a/OIJSxVPiaxuFT2kW)**
 
@@ -79,15 +79,15 @@ vfn
  
 ---
 
-**Browsing your home folder:** the current path is at the top, the controls right under it.
+**Browsing your home folder:**
  
 ![vfn browsing the home folder](images/browse.png)
  
-**Opened `projects/` with `→`**, highlighting `website/`:
+**Opened `projects/` with `→`**, highlighting `Games/`:
  
 ![vfn inside the projects folder](images/inside-folder.png)
  
-**After pressing Enter:** the shell is now in `~/projects/website`.
+**After pressing Enter:** the shell is now in `~/Games`.
  
 ![shell after choosing a folder with vfn](images/shell-cd.png)
 
