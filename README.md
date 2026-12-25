@@ -66,7 +66,7 @@ echo 'eval "$(vfn init zsh)"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-**3. Try it**
+### 4. Try it
  
 ```bash
 vfn
