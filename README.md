@@ -78,11 +78,15 @@ vfn
  
 ---
 
+**Inside terminal**
+
+![Terminal with the command vfn typed at the prompt](images/initial.png)
+
 **Browsing your home folder:**
  
 ![vfn browsing the home folder](images/browse.png)
  
-**Opened `projects/` with `→`**, highlighting `Games/`:
+**Opened `projects/` with `→`**, highlighting `2d-platformer-toturial-/`:
  
 ![vfn inside the projects folder](images/inside-folder.png)
  
