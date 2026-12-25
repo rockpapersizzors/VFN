@@ -47,6 +47,24 @@ cmake -S . -B build
 cmake --build build
 sudo cmake --install build
 ```
+ 
+### 3. Hook it into your shell (required)
+ 
+This step is **important**. A normal program can't change the folder of the shell that started it , so VFN comes with a tiny shell function that does the actual `cd`. VFN prints it for you with `vfn init <shell>`.
+ 
+Add **one** line to your shell's config file:
+ 
+**bash**
+```bash
+echo 'eval "$(vfn init bash)"' >> ~/.bashrc
+source ~/.bashrc
+```
+ 
+**zsh**
+```bash
+echo 'eval "$(vfn init zsh)"' >> ~/.zshrc
+source ~/.zshrc
+```
 
 **3. Try it**
  
