@@ -20,9 +20,8 @@ The name is short of Visual Folder Navigation .
 - press **Enter** and your shell `cd`s into the folder your picked
 - works with **bash** , **Zsh** and **fish** on **Linux** and **macOS**
 
-  ---
-
-  ## Instructions for Setup
+ ---
+ # Instructions for Setup
     
 # Install 
 
