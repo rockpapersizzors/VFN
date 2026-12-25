@@ -6,7 +6,7 @@ Instead of typing `cd` paths , Browse your folders with the arrow keys and press
 
 
 
-▶**[  Watch the demo on asciinema](https://asciinema.org/a/OIJSxVPiaxuFT2kW)**
+**▶**[  **Watch the demo on asciinema**](https://asciinema.org/a/OIJSxVPiaxuFT2kW)
 
 
 ## The idea 
