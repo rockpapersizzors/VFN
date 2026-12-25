@@ -126,7 +126,7 @@ The fix was to let the **shell** do the `cd`: VFN prints the path, and a small s
 
 ## License 
 
-MIT
+[MIT](LICENSE) © 2026 sizors
 
 ## Preview 
 
